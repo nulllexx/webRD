@@ -38,7 +38,7 @@ This project is built as a highly performant static web application with dynamic
 
 ### BakoSMP design system
 
-Every page under the site root (`index`, `uploads`, `downloads`, `history`, the
+Every page under the site root (`index`, `uploads`, `downloads`, `mods`, `history`, the
 account pages, `settings`, `ai`, `redir`) shares one stylesheet: **`main.css`**.
 
 - It is **dark only, on purpose** — that is the server's identity. There is no

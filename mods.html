@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0C0E0F">
+    <title>BakoSMP - Mods for this season</title>
+    <meta name="description" content="Download the mods you need to play on BakoSMP this season.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+    <link rel="stylesheet" href="/main.css">
+    <link rel="stylesheet" href="/cookie.css">
+    <script src="/js/events.js" defer></script>
+    <style>
+        /* The three steps, numbered. Everything else is main.css. */
+        .step-no {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--ember);
+        }
+        .feature h3 { margin: 0; font-family: var(--display); font-size: 1.08rem; }
+        .feature p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
+        .feature .btn { align-self: flex-start; margin-top: 4px; }
+        .feature code, .note code { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<header class="bar">
+    <a class="brand" href="/index.html"><img src="/main.png" alt="" class="logo"><span class="name">BakoSMP</span></a>
+    <nav aria-label="Main">
+            <a class="nav" href="/index.html">Home</a>
+            <a class="nav" href="/uploads.html">Uploads</a>
+            <a class="nav" href="/downloads.html">Downloads</a>
+            <a class="nav" href="/mods.html" aria-current="page">Mods</a>
+            <a class="nav" href="/history.html">History</a>
+            <a class="nav" href="/polls.html">Polls</a>
+            <a class="nav" href="/storage/">Storage</a>
+            <a class="nav" href="/raindrippy/">RainDrippy</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="who" id="who" href="/settings.html" hidden><span class="head"></span>Signed in as <strong id="who-name"></strong></a>
+    <a class="btn btn-quiet btn-sm" id="signin" href="/login.html" hidden>Log in</a>
+</header>
+
+<main>
+    <section class="intro">
+        <span class="eyebrow" id="eyebrow">This season</span>
+        <h1>Mods for this season</h1>
+        <p class="lead">
+            Everything you need to join the server, and nothing you don't: mods that
+            only run on the server, and optional ones, are left out.
+        </p>
+    </section>
+
+    <section class="section">
+        <div class="grid" id="steps">
+            <div class="feature">
+                <span class="step-no">Step 1</span>
+                <h3 id="step-loader-title">Install NeoForge</h3>
+                <p id="step-loader-text">Run the NeoForge installer and choose <strong>Install client</strong>.</p>
+                <a class="btn btn-quiet btn-sm" id="step-loader-link" href="https://neoforged.net/" target="_blank" rel="noopener">Get NeoForge</a>
+            </div>
+            <div class="feature">
+                <span class="step-no">Step 2</span>
+                <h3>Download the mods</h3>
+                <p id="step-bundle-text">All of them in one zip.</p>
+                <a class="btn btn-primary btn-sm" id="bundle" href="/api/season/mods/bundle.zip" download hidden>Download all mods</a>
+            </div>
+            <div class="feature">
+                <span class="step-no">Step 3</span>
+                <h3>Put them in your mods folder</h3>
+                <p>
+                    Unzip into <code>.minecraft/mods</code> (on Windows, <code>%appdata%\.minecraft\mods</code>),
+                    after moving any mods from an older season out. Then start Minecraft with the NeoForge profile.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2>The mods</h2>
+            <span class="tally" id="tally"></span>
+        </div>
+        <div class="stack" id="mods">
+            <div class="empty">Loading the mod list&hellip;</div>
+        </div>
+        <p class="note" id="left-out"></p>
+    </section>
+</main>
+
+<footer class="page">
+    <span>BakoSMP &middot; hosted by BakoPlayz</span>
+    <span>
+        <a href="https://discord.gg/DMx3m54waD" target="_blank" rel="noopener">Discord</a> &middot;
+        <a href="/status/">Server status</a> &middot;
+        <a href="/raindrippy/privacy-policy">Privacy</a>
+    </span>
+</footer>
+
+<div id="cookie-banner">
+    <p id="txt">This website uses cookies to ensure you get the best experience.</p>
+    <a href="/raindrippy/privacy-policy" target="_blank">Learn more</a>
+    <button id="cookie-ok">OK</button>
+</div>
+
+<script src="/js/embers.js"></script>
+<script src="/js/session.js"></script>
+<script src="/js/cookies.js"></script>
+<script src="/js/genFP.js"></script>
+<script>
+/* The list comes from the API (GET /api/season/mods), which only lists the mods
+   players need. Like the downloads page, it ends in exactly one of three states:
+   some mods, no mods, or we could not ask. Every name comes from a mod's own
+   jar, so everything is set as text, and every link is built here from a fixed
+   path and the file name rather than taken from the answer. */
+(async function () {
+    const box = document.getElementById('mods');
+    const tally = document.getElementById('tally');
+
+    function formatBytes(n) {
+        if (!(n > 0)) { return '0 B'; }
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let i = 0;
+        while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+        return (i === 0 || n >= 100 ? Math.round(n) : n.toFixed(1)) + ' ' + units[i];
+    }
+
+    function empty(message) {
+        box.textContent = '';
+        const div = document.createElement('div');
+        div.className = 'empty';
+        div.textContent = message;
+        box.appendChild(div);
+    }
+
+    let list;
+    try {
+        const response = await fetch('/api/season/mods');
+        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        list = await response.json();
+    } catch (err) {
+        empty('Could not load the mod list. Refresh to try again.');
+        return;
+    }
+
+    if (list.season) {
+        document.getElementById('eyebrow').textContent =
+            'Season ' + list.season + (list.theme ? ' · ' + list.theme : '');
+    }
+
+    // Step 1: the loader. A version that doesn't look like one is not put in a link.
+    const minecraft = typeof list.minecraft === 'string' ? list.minecraft : '';
+    const loader = list.loader && /^[0-9][0-9A-Za-z.+-]{0,39}$/.test(list.loader.version || '') ? list.loader.version : null;
+    if (loader) {
+        document.getElementById('step-loader-title').textContent = 'Install NeoForge ' + loader;
+        document.getElementById('step-loader-text').textContent =
+            (minecraft ? 'For Minecraft ' + minecraft + '. ' : '') +
+            'Run the installer and choose "Install client".';
+        const link = document.getElementById('step-loader-link');
+        link.href = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/' +
+            encodeURIComponent(loader) + '/neoforge-' + encodeURIComponent(loader) + '-installer.jar';
+        link.textContent = 'Download the installer';
+    } else if (minecraft) {
+        document.getElementById('step-loader-text').textContent =
+            'For Minecraft ' + minecraft + '. Run the installer and choose "Install client".';
+    }
+
+    const mods = Array.isArray(list.mods) ? list.mods : [];
+    const leftOut = Number(list.left_out) || 0;
+    if (leftOut > 0) {
+        document.getElementById('left-out').textContent = leftOut === 1
+            ? "1 mod the server runs is left out: it runs only on the server or is optional, so you don't need it to join."
+            : leftOut + " mods the server runs are left out: they run only on the server or are optional, so you don't need them to join.";
+    }
+
+    if (!mods.length) {
+        document.getElementById('step-bundle-text').textContent = 'No mods are needed this season.';
+        empty('No mods are needed this season. Plain NeoForge is enough.');
+        return;
+    }
+
+    const total = Number(list.total_bytes) || 0;
+    tally.textContent = mods.length + (mods.length === 1 ? ' mod' : ' mods') + ' · ' + formatBytes(total);
+    document.getElementById('step-bundle-text').textContent =
+        'All ' + mods.length + (mods.length === 1 ? ' mod' : ' mods') + ' in one zip, ' + formatBytes(total) + '.';
+    document.getElementById('bundle').hidden = false;
+
+    box.textContent = '';
+    mods.forEach(function (mod) {
+        const file = String(mod.file || '');
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const name = document.createElement('div');
+        name.className = 'row-name';
+        const strong = document.createElement('strong');
+        strong.textContent = String(mod.name || file);
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = [mod.version, file, formatBytes(Number(mod.size) || 0)].filter(Boolean).join(' · ');
+        name.appendChild(strong);
+        name.appendChild(meta);
+
+        // A plain link: the browser shows its own progress, and a middle-click works.
+        const link = document.createElement('a');
+        link.className = 'btn btn-quiet btn-sm';
+        link.href = '/api/season/mods/files/' + encodeURIComponent(file);
+        link.setAttribute('download', '');
+        link.textContent = 'Download';
+        link.setAttribute('aria-label', 'Download ' + strong.textContent);
+
+        row.appendChild(name);
+        row.appendChild(link);
+        box.appendChild(row);
+    });
+})();
+</script>
+</body>
+</html>
