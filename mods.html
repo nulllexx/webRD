@@ -26,6 +26,20 @@
         .feature p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
         .feature .btn { align-self: flex-start; margin-top: 4px; }
         .feature code, .note code { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }
+        /* Marks a mod players need that the server itself doesn't run. */
+        .side-tag {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 1px 8px;
+            border: 1px solid var(--seam-strong);
+            border-radius: 999px;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--ember);
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -54,7 +68,8 @@
         <h1>Mods for this season</h1>
         <p class="lead">
             Everything you need to join the server, and nothing you don't: mods that
-            only run on the server, and optional ones, are left out.
+            only run on the server, and optional ones, are left out. Mods marked
+            <span class="side-tag">client only</span> don't run on the server, but you need them too.
         </p>
     </section>
 
@@ -202,6 +217,13 @@
         name.className = 'row-name';
         const strong = document.createElement('strong');
         strong.textContent = String(mod.name || file);
+        if (mod.client_only === true) {
+            const tag = document.createElement('span');
+            tag.className = 'side-tag';
+            tag.textContent = 'client only';
+            tag.title = "The server doesn't run this mod, but you need it to play";
+            strong.appendChild(tag);
+        }
         const meta = document.createElement('span');
         meta.className = 'meta';
         meta.textContent = [mod.version, file, formatBytes(Number(mod.size) || 0)].filter(Boolean).join(' · ');
@@ -214,7 +236,7 @@
         link.href = '/api/season/mods/files/' + encodeURIComponent(file);
         link.setAttribute('download', '');
         link.textContent = 'Download';
-        link.setAttribute('aria-label', 'Download ' + strong.textContent);
+        link.setAttribute('aria-label', 'Download ' + String(mod.name || file));
 
         row.appendChild(name);
         row.appendChild(link);
