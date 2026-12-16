@@ -2,6 +2,8 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
+[![Deploy to Remote Server](https://github.com/nulllexx/webRD/actions/workflows/deploy.yml/badge.svg)](https://github.com/nulllexx/webRD/actions/workflows/deploy.yml)
+
 Welcome to the official source repository for the **RainDrippy** and **BakoSMP** web ecosystem. This repository contains the frontend implementation for a diverse range of services, including a Minecraft community portal and more.
 
 ---
