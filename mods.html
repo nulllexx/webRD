@@ -25,6 +25,8 @@
         .feature h3 { margin: 0; font-family: var(--display); font-size: 1.08rem; }
         .feature p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
         .feature .btn { align-self: flex-start; margin-top: 4px; }
+        /* Doing it without BakoSync: under the steps, not one of them. */
+        #by-hand { margin-top: 16px; }
         .feature code, .note code { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }
         /* Marks a mod players need that the server itself doesn't run. */
         .side-tag {
@@ -83,19 +85,25 @@
             </div>
             <div class="feature">
                 <span class="step-no">Step 2</span>
-                <h3>Download the mods</h3>
-                <p id="step-bundle-text">All of them in one zip.</p>
-                <a class="btn btn-primary btn-sm" id="bundle" href="/api/season/mods/bundle.zip" download hidden>Download all mods</a>
+                <h3>Get BakoSync</h3>
+                <p>One small mod that downloads this season's mods for you, and keeps them up to date.</p>
+                <a class="btn btn-primary btn-sm" href="/bakosync/bakosync-1.0.0.jar" download>Download BakoSync</a>
             </div>
             <div class="feature">
                 <span class="step-no">Step 3</span>
-                <h3>Put them in your mods folder</h3>
+                <h3>Put it in your mods folder and play</h3>
                 <p>
-                    Unzip into <code>.minecraft/mods</code> (on Windows, <code>%appdata%\.minecraft\mods</code>),
-                    after moving any mods from an older season out. Then start Minecraft with the NeoForge profile.
+                    Put it in <code>.minecraft/mods</code> (on Windows, <code>%appdata%\.minecraft\mods</code>),
+                    after moving any mods from an older season out. Then start Minecraft with the NeoForge profile:
+                    the first start downloads the mods, and every start after that brings them up to date.
                 </p>
             </div>
         </div>
+        <p class="note" id="by-hand" hidden><span>
+            Rather do it by hand?
+            <a id="bundle" href="/api/season/mods/bundle.zip" download>Download all mods in one zip</a>
+            and unzip it into your mods folder instead of using BakoSync. You'll have to do that again whenever the mods change.
+        </span></p>
     </section>
 
     <section class="section">
@@ -196,16 +204,15 @@
     }
 
     if (!mods.length) {
-        document.getElementById('step-bundle-text').textContent = 'No mods are needed this season.';
         empty('No mods are needed this season. Plain NeoForge is enough.');
         return;
     }
 
     const total = Number(list.total_bytes) || 0;
     tally.textContent = mods.length + (mods.length === 1 ? ' mod' : ' mods') + ' · ' + formatBytes(total);
-    document.getElementById('step-bundle-text').textContent =
-        'All ' + mods.length + (mods.length === 1 ? ' mod' : ' mods') + ' in one zip, ' + formatBytes(total) + '.';
-    document.getElementById('bundle').hidden = false;
+    document.getElementById('bundle').textContent =
+        'Download all ' + mods.length + (mods.length === 1 ? ' mod' : ' mods') + ' in one zip (' + formatBytes(total) + ')';
+    document.getElementById('by-hand').hidden = false;
 
     box.textContent = '';
     mods.forEach(function (mod) {
