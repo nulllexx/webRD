@@ -1,4 +1,7 @@
-name: Deploy to Remote Server
+name: webRD CI and release
+
+# The LAN deployment service pulls successful main revisions by SHA.
+# Set LEGACY_LINUX_DEPLOY to true only when reverting to the old server.
 
 on:
   push:
@@ -15,8 +18,20 @@ on:
         required: true
         default: 'main'
 
+permissions:
+  contents: read
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: test -s index.html && test -s mods.html
+
   deploy:
+    if: vars.LEGACY_LINUX_DEPLOY == 'true'
     runs-on: ubuntu-latest
 
     steps:
